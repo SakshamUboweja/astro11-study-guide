@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASTRO 11 Study Guide</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060914; --panel:rgba(18,24,48,.72); --panel2:rgba(28,36,70,.8); --line:rgba(140,160,255,.18);
+  --text:#e6e9f5; --muted:#9aa3c7; --accent:#8fb4ff; --gold:#ffcf6e; --pink:#ff8fb8; --teal:#6ee7d8; --violet:#b69cff; --orange:#ffad72;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 600px at 85% 10%,rgba(120,80,255,.18),transparent 60%),
+             radial-gradient(800px 500px at 5% 60%,rgba(40,160,255,.14),transparent 60%),
+             radial-gradient(700px 500px at 60% 100%,rgba(255,110,170,.10),transparent 60%)}
+main,header,nav,footer{position:relative;z-index:1}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:.2px}
+a{color:var(--accent)}
+
+/* hero */
+header{max-width:1100px;margin:0 auto;padding:72px 24px 28px;text-align:center}
+.badge{display:inline-flex;gap:10px;align-items:center;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);backdrop-filter:blur(8px);color:var(--muted);font-size:14.5px}
+.badge b{color:var(--gold);font-weight:600}
+.badge svg{flex:none}
+header h1{font-size:clamp(38px,7vw,72px);margin:22px 0 8px;line-height:1.05;
+  background:linear-gradient(90deg,#fff,#b9c8ff 40%,#d8b6ff 70%,#ffc6de);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p.sub{color:var(--muted);max-width:640px;margin:0 auto;font-size:17px}
+.orbit{width:120px;height:120px;margin:28px auto 0;position:relative}
+.orbit .sun{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle,#fff6c9,#ffcf6e 55%,#ff9a3c);box-shadow:0 0 30px 8px rgba(255,190,90,.45)}
+.orbit .ring{position:absolute;inset:0;border:1px dashed rgba(160,180,255,.35);border-radius:50%;animation:spin 9s linear infinite}
+.orbit .ring::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bfe3ff,#3d7bff);box-shadow:0 0 10px rgba(110,170,255,.8)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(6,9,20,.75);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1100px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid transparent;transition:.2s}
+nav a:hover,nav a.on{color:#fff;border-color:var(--line);background:var(--panel2)}
+
+main{max-width:1100px;margin:0 auto;padding:12px 20px 80px}
+section{margin:56px 0}
+section>h2{font-size:clamp(26px,3.6vw,36px);margin:0 0 6px;display:flex;align-items:center;gap:12px}
+section>h2 .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 14px currentColor}
+h3{font-size:20px;margin:30px 0 10px;color:#cdd6ff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;backdrop-filter:blur(6px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ul.facts{margin:0;padding:0;list-style:none}
+ul.facts li{position:relative;padding:7px 0 7px 22px;border-bottom:1px solid rgba(140,160,255,.08)}
+ul.facts li:last-child{border-bottom:0}
+ul.facts li::before{content:"✦";position:absolute;left:0;top:7px;color:var(--accent);font-size:12px}
+ul.facts b{color:#fff}
+.katex{font-size:1.12em}
+.eq{display:block;text-align:center;margin:10px 0;padding:12px;border-radius:12px;background:rgba(143,180,255,.07);border:1px solid rgba(143,180,255,.15);overflow-x:auto}
+
+/* flow diagrams */
+.flow{margin:22px 0}
+.flow .cap{text-align:center;font-weight:600;color:#fff;margin-bottom:12px;font-family:"Space Grotesk"}
+.chain{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:0}
+.node{flex:1 1 0;min-width:110px;max-width:200px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 10px;border-radius:14px;font-size:14.5px;line-height:1.35;border:1px solid;opacity:0;transform:translateY(10px);transition:.5s}
+.arrow{display:flex;align-items:center;justify-content:center;width:34px;color:var(--muted);font-size:20px;opacity:0;transition:.5s}
+.flow.show .node,.flow.show .arrow{opacity:1;transform:none}
+.note{text-align:center;color:var(--muted);font-style:italic;font-size:14px;margin-top:10px}
+.c-blue{background:rgba(80,140,255,.14);border-color:rgba(120,170,255,.45)}
+.c-green{background:rgba(70,210,150,.12);border-color:rgba(110,230,170,.4)}
+.c-orange{background:rgba(255,150,80,.13);border-color:rgba(255,170,110,.45)}
+.c-gold{background:rgba(255,205,100,.12);border-color:rgba(255,210,120,.45)}
+.c-violet{background:rgba(170,130,255,.14);border-color:rgba(190,160,255,.45)}
+.c-pink{background:rgba(255,120,170,.12);border-color:rgba(255,150,190,.4)}
+.c-gray{background:rgba(200,210,255,.08);border-color:rgba(200,210,255,.25)}
+@media(max-width:700px){.chain{flex-direction:column;align-items:center}.node{max-width:320px;width:100%}.arrow{transform:rotate(90deg);height:30px}.flow.show .arrow{transform:rotate(90deg)}}
+
+/* cycle diagram */
+.cycle{position:relative;width:min(520px,100%);aspect-ratio:1/1;margin:0 auto}
+.cycle svg.ringsvg{position:absolute;inset:0;width:100%;height:100%}
+.cycle .cn{position:absolute;width:27%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 8px;border-radius:14px;font-size:13.5px;line-height:1.3;border:1px solid}
+.cycle .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--muted);font-style:italic;width:34%;font-size:14px}
+.cycle .center b{display:block;font-style:normal;color:#fff;font-family:"Space Grotesk";font-size:16px;margin-bottom:4px}
+.spin-dash{animation:dash 6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-200}}
+
+/* eons */
+.eons{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:18px 0}
+.eons div{padding:14px 10px;text-align:center;font-size:14px}
+.eons b{display:block;font-family:"Space Grotesk";font-size:16px;color:#fff}
+
+/* tables of three */
+.tri{display:grid;grid-template-columns:1fr 40px 1fr;gap:10px 0;align-items:center;max-width:640px;margin:0 auto}
+.tri .node{opacity:1;transform:none;max-width:none}
+.tri .arrow{opacity:1}
+
+/* interactive */
+.lab{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+@media(max-width:820px){.lab{grid-template-columns:1fr}}
+.lab label{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+.lab input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{font-family:"Space Grotesk";font-size:30px;color:#fff;margin-top:8px}
+.readout small{font-size:14px;color:var(--muted);font-family:Inter}
+canvas.viz{width:100%;height:220px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);display:block}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);color:var(--muted);margin-left:8px;vertical-align:middle}
+
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px 20px 50px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="nebula"></div>
+
+<header>
+  <div class="badge">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="#e6e9f5"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    <span>I built this website, <b>hosted on <a href="https://github.com/SakshamUboweja/astro11-study-guide" style="color:var(--gold)">GitHub</a></b>, to help visualize the course content.</span>
+  </div>
+  <h1>ASTRO 11 Study Guide</h1>
+  <p class="sub">From the Big Bang to alien technosignatures. Every key idea, equation and process in one place, with diagrams you can actually see.</p>
+  <div class="orbit"><div class="ring"></div><div class="sun"></div></div>
+</header>
+
+<nav><div class="inner" id="navlinks">
+  <a href="#physics">Physics</a><a href="#earth">Earth and climate</a><a href="#life">Origin of life</a><a href="#evolution">Evolution</a><a href="#chem">Chemistry and cells</a><a href="#habit">Habitability</a><a href="#moons">Moons</a><a href="#exo">Exoplanets</a><a href="#seti">Spectra and SETI</a>
+</div></nav>
+
+<main>
+
+<!-- PHYSICS -->
+<section id="physics">
+<h2><span class="dot" style="color:var(--gold);background:var(--gold)"></span>Astronomy and physics foundations</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Scientific reasoning:</b> a hypothesis makes testable predictions; a model represents a system; a theory explains a broad body of evidence; uncertainty is the range a measurement supports. Pseudoscience dodges falsification.</li>
+<li><b>Scientific notation:</b> \(a \times 10^{n}\) with \(1 \le |a| &lt; 10\). Multiply: add exponents. Divide: subtract. Kilo \(10^{3}\), centi \(10^{-2}\), milli \(10^{-3}\), micro \(10^{-6}\), nano \(10^{-9}\).</li>
+<li><b>Distance:</b> 1 AU \(\approx 1.50 \times 10^{11}\) m (8.3 light minutes). 1 light year \(\approx 9.46 \times 10^{15}\) m. Looking far away means looking back in time.</li>
+<li><b>Newton's laws:</b> no net force means constant velocity; \(F = ma\); forces come in equal and opposite pairs. Weight \(W = mg\).</li>
+<li><b>Blackbody:</b> hotter bodies peak at shorter wavelengths (Wien's law) and emit more power per area, \(\sigma T^{4}\).</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Gravity:</b><span class="eq">\(F = \dfrac{GMm}{r^{2}} \qquad v_{\text{esc}} = \sqrt{\dfrac{2GM}{r}}\)</span>Low escape speed and fast molecules let atmospheres escape.</li>
+<li><b>Kepler's third law:</b><span class="eq">\(P^{2} = \dfrac{4\pi^{2} a^{3}}{G(M + m)}\)</span>Orbits are ellipses with the star at one focus; planets move fastest near the star.</li>
+<li><b>Flux:</b><span class="eq">\(F = \dfrac{L}{4\pi d^{2}}\)</span>Double the distance, one quarter the flux.</li>
+<li><b>Light:</b><span class="eq">\(c = \lambda \nu \qquad E = h\nu = \dfrac{hc}{\lambda}\)</span>UV, visible, infrared, radio (short to long \(\lambda\)). Shorter \(\lambda\) means more energy per photon.</li>
+</ul></div>
+</div>
+
+<h3>Stars and the HR diagram</h3>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li>Luminosity increases upward; temperature increases to the <b>left</b>.</li>
+<li>Hot, bright main sequence stars sit upper left; cool, faint ones lower right.</li>
+<li>More massive stars burn fuel faster and live shorter lives. Nucleosynthesis builds new nuclei.</li>
+<li>The Sun sits in the Orion Spur of the Milky Way's disk, about 26,000 ly from the center.</li>
+</ul></div>
+<div class="card"><canvas class="viz" id="hr" style="height:260px"></canvas>
+<div class="note">The Sun's path: main sequence, then red giant (upper right), then white dwarf (lower left).</div></div>
+</div>
+<div class="flow"><div class="cap">Life of a Sunlike star</div>
+<div class="chain" data-c="orange">Gas cloud collapses|Protostar|Main sequence (~10 Gyr for the Sun)|Red giant|White dwarf</div>
+<div class="note">Many massive stars end instead in a core collapse supernova.</div></div>
+</section>
+
+<!-- EARTH -->
+<section id="earth">
+<h2><span class="dot" style="color:var(--teal);background:var(--teal)"></span>Earth history and climate</h2>
+<div class="card"><ul class="facts">
+<li><b>Timeline:</b> universe 13.8 Ga; Solar System 4.57 Ga; Earth 4.54 Ga; Moon from a giant impact ~4.5 Ga (lunar rocks show early melting and match Earth's mantle).</li>
+<li><b>Late Heavy Bombardment:</b> a possible impact spike ~3.9 Ga, tested with lunar craters and rock ages.</li>
+<li><b>Radiometric dating:</b> after \(n\) half lives, \(\left(\tfrac{1}{2}\right)^{n}\) of the parent remains. Ga means billion years ago; Ma means million years ago.</li>
+</ul></div>
+<div class="eons">
+  <div style="flex:5;background:rgba(255,110,110,.18)"><b>Hadean</b>to 4.0 Ga</div>
+  <div style="flex:15;background:rgba(255,160,90,.16)"><b>Archean</b>4.0 to 2.5 Ga</div>
+  <div style="flex:20;background:rgba(255,210,110,.14)"><b>Proterozoic</b>2.5 Ga to 540 Ma</div>
+  <div style="flex:5.4;background:rgba(110,220,160,.16)"><b>Phanerozoic</b>540 Ma to now</div>
+</div>
+<p class="note" style="margin-top:-6px">Bar widths are to scale: the Phanerozoic is only the last ~12% of Earth's history.</p>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Hadean:</b> accretion, core and mantle separate, outgassing. Zircons ~4.4 Ga hint at liquid water.</li>
+<li><b>Archean:</b> continents grow, microbial life appears, almost no oxygen.</li>
+<li><b>Proterozoic:</b> Great Oxidation Event, early eukaryotes, Snowball Earths, Ediacaran fossils.</li>
+<li><b>Phanerozoic:</b> Paleozoic (540 to 252 Ma), Mesozoic (252 to 66 Ma, dinosaurs, ends with Chicxulub), Cenozoic (66 Ma to now, mammals, ice ages).</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Greenhouse effect:</b> H\(_2\)O, CO\(_2\) and CH\(_4\) absorb and reemit outgoing infrared. A stronger greenhouse explains Archean liquid water under a Sun ~25% fainter.</li>
+<li><b>Carbonate silicate cycle:</b> negative feedback thermostat. Warmer climate speeds weathering and pulls CO\(_2\) down; cooler climate slows it so CO\(_2\) builds up.</li>
+<li><b>Ice albedo feedback:</b> positive feedback. Albedo is the fraction of light reflected.</li>
+<li><b>Snowball Earth:</b> ice reaches near the equator. Evidence: low latitude glacial deposits capped by carbonates.</li>
+</ul></div>
+</div>
+
+<h3>Carbonate silicate cycle</h3>
+<div class="cycle" data-c="blue" data-center="Negative feedback|Keeps Earth's climate stable over millions of years"
+  data-steps="Volcanoes release CO₂|CO₂ dissolves in rain|Rain weathers silicate rock|Ions wash to the ocean|Carbon buried as carbonate|Subduction recycles carbonate"></div>
+
+<div class="flow"><div class="cap">Ice albedo feedback</div>
+<div class="chain" data-c="blue">Cooling|More ice|Higher albedo|Less sunlight absorbed|More cooling</div>
+<div class="note">Positive feedback: each step amplifies the change. It also runs in reverse during melting.</div></div>
+
+<div class="flow"><div class="cap">Into and out of a Snowball Earth</div>
+<div class="chain" data-c="violet">Ice spreads to equator|Weathering slows|Volcanic CO₂ builds|Thaw|Hothouse; carbonates form</div></div>
+</section>
+
+<!-- LIFE -->
+<section id="life">
+<h2><span class="dot" style="color:#7ef0a0;background:#7ef0a0"></span>Origin of life and atmospheric oxygen</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Working definition of life:</b> a self sustaining chemical system capable of Darwinian evolution. Viruses need hosts; sterile individuals belong to evolving populations.</li>
+<li><b>CHNOPS:</b> C backbones; H and O in water and organics; N in amino acids and bases; P in DNA, RNA, ATP; S in some amino acids. Stars made all but most H.</li>
+<li><b>Cells:</b> prokaryotes have no membrane bound nucleus; eukaryotes do.</li>
+<li><b>Primordial soup:</b> Oparin and Haldane. Miller and Urey made amino acids by sparking a model early atmosphere.</li>
+<li><b>Other sources:</b> hydrothermal vents; meteorites and comets.</li>
+<li><b>RNA world:</b> RNA stored information and catalyzed reactions before DNA and proteins.</li>
+<li><b>Evidence of early life:</b> stromatolites (~3.5 Ga), microfossils, \(^{12}\)C enrichment, biomarkers.</li>
+</ul></div>
+<div class="card">
+<div class="cap" style="text-align:center;font-weight:600;font-family:'Space Grotesk';margin-bottom:12px">Classifying metabolism</div>
+<div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px">
+  <div class="node c-gray" style="opacity:1;transform:none"><b>Energy</b></div><div class="node c-gold" style="opacity:1;transform:none;max-width:none">Light: <b>&nbsp;phototroph</b></div><div class="node c-gold" style="opacity:1;transform:none;max-width:none">Chemicals: <b>&nbsp;chemotroph</b></div>
+  <div class="node c-gray" style="opacity:1;transform:none"><b>Carbon</b></div><div class="node c-green" style="opacity:1;transform:none;max-width:none">CO₂: <b>&nbsp;autotroph</b></div><div class="node c-green" style="opacity:1;transform:none;max-width:none">Organic: <b>&nbsp;heterotroph</b></div>
+</div>
+<div class="note">Mixotrophs combine strategies.</div>
+<h3 style="margin-top:22px">The Great Oxidation Event (~2.4 to 2.3 Ga)</h3>
+<ul class="facts">
+<li><b>Oxygenic photosynthesis</b> releases O\(_2\); anoxygenic does not. Anoxic means no free oxygen.</li>
+<li><b>Evidence:</b> red beds and oxidized paleosols appear; banded iron formations; pyrite and uraninite grains vanish; the low O\(_2\) sulfur isotope signal disappears.</li>
+</ul></div>
+</div>
+<div class="flow"><div class="cap">How oxygen accumulated</div>
+<div class="chain" data-c="green">Microbes make O₂|Sinks use it up (iron, gases, organics)|Organic carbon buried; sinks fill|O₂ builds in the air</div></div>
+</section>
+
+<!-- EVOLUTION -->
+<section id="evolution">
+<h2><span class="dot" style="color:var(--pink);background:var(--pink)"></span>Complex life, evolution and extinctions</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Boring Billion (~1.8 to 0.8 Ga):</b> stable, low O\(_2\); eukaryotes diversify.</li>
+<li><b>Ediacaran (~580 Ma):</b> large soft bodied organisms.</li>
+<li><b>Cambrian explosion (~540 Ma):</b> animal body plans appear fast, helped by oxygen, ecology and preservation.</li>
+<li><b>Natural selection:</b> mutation makes variation, heredity passes it on, and variants that reproduce better spread.</li>
+<li><b>Three domains:</b> Bacteria, Archaea, Eukarya. The tree's root is LUCA; molecular clocks are calibrated with fossils.</li>
+<li><b>Gene transfer:</b> vertical goes parent to offspring; lateral crosses lineages (plasmids, viruses).</li>
+<li><b>Biosphere:</b> land plants dominate biomass by carbon; microbes are everywhere.</li>
+</ul></div>
+<div class="card">
+<div class="cap" style="text-align:center;font-weight:600;font-family:'Space Grotesk';margin-bottom:6px">The Big Five mass extinctions</div>
+<canvas class="viz" id="extinct" style="height:200px"></canvas>
+<ul class="facts" style="margin-top:10px">
+<li><b>End Ordovician (~444 Ma):</b> glaciation and sea level change.</li>
+<li><b>Late Devonian (~372 Ma):</b> reefs lost; low ocean oxygen.</li>
+<li><b>End Permian (~252 Ma):</b> the largest. Siberian Traps volcanism, warming, ocean oxygen loss.</li>
+<li><b>End Triassic (~201 Ma):</b> Central Atlantic volcanism.</li>
+<li><b>End Cretaceous (66 Ma):</b> Chicxulub impact: crater, iridium layer, shocked quartz, tektites.</li>
+</ul></div>
+</div>
+<div class="flow"><div class="cap">After a mass extinction</div>
+<div class="chain" data-c="pink">Holdovers survive|Disaster taxa dominate|Progenitors radiate|Ecosystems recover</div></div>
+</section>
+
+<!-- CHEM -->
+<section id="chem">
+<h2><span class="dot" style="color:var(--violet);background:var(--violet)"></span>Chemistry, cells and genetics</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Atoms:</b> atomic number \(Z\) is the proton count; \(A = Z + N\). Isotopes share \(Z\) but differ in \(N\).</li>
+<li><b>Bonds:</b> ionic (electron transfer); covalent (shared pairs, 1, 2 or 3 lines).</li>
+<li><b>Redox:</b> oxidation loses electrons, reduction gains them; coupled redox powers metabolism.</li>
+<li><b>Formulas:</b> ethanol C\(_2\)H\(_6\)O or CH\(_3\)CH\(_2\)OH; dimethyl ether shares the molecular formula.</li>
+<li><b>Water:</b> polar, hydrogen bonds, dissolves ions, buffers temperature, floating ice insulates.</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Proteins:</b> amino acids (mostly L forms) joined by peptide bonds. Primary sequence, secondary helices and sheets, tertiary 3D fold.</li>
+<li><b>Lipids:</b> membranes and storage; saturated has no C=C.</li>
+<li><b>DNA vs. RNA:</b> DNA is double stranded with thymine; RNA is single stranded with uracil.</li>
+<li><b>Reproduction:</b> mitosis keeps the set number; meiosis halves it and crossing over mixes alleles. Haploid is one set, diploid two.</li>
+</ul></div>
+</div>
+<div class="flow"><div class="cap">From gene to protein</div>
+<div class="chain" data-c="gold">DNA|mRNA (transcription)|Ribosome reads three base codons|Protein (translation)</div></div>
+<div class="flow"><div class="cap">Mitosis, meiosis and fertilization</div>
+<div class="chain" data-c="blue">Diploid cell|Mitosis|Two diploid cells</div><div style="height:10px"></div>
+<div class="chain" data-c="orange">Diploid cell|Meiosis|Haploid gametes|Fertilization|Diploid zygote</div></div>
+</section>
+
+<!-- HABIT -->
+<section id="habit">
+<h2><span class="dot" style="color:var(--orange);background:var(--orange)"></span>Habitability and rocky worlds</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Habitable</b> means able to support life; <b>inhabited</b> means life is there. Needs: solvent, elements, energy, stable conditions.</li>
+<li><b>Weather vs. climate:</b> short term vs. long term. Coriolis deflects right in the north, left in the south.</li>
+<li><b>Habitable zone:</b> where surface liquid water can last; distance scales as \(\sqrt{L}\). Conservative edges: runaway greenhouse (inner), maximum CO\(_2\) greenhouse (outer). Optimistic: recent Venus, early Mars.</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Equilibrium temperature:</b><span class="eq">\(T = \left[\dfrac{(1 - A)\,F}{4\sigma}\right]^{1/4} \qquad F = \dfrac{L}{4\pi a^{2}}\)</span>The 4 comes from absorbing on a disk and emitting from a sphere. Earth is about 255 K before greenhouse warming.</li>
+</ul></div>
+</div>
+
+<div class="card" style="margin-top:16px">
+<h3 style="margin-top:0">Try it: equilibrium temperature <span class="tag">interactive</span></h3>
+<div class="lab">
+<div>
+  <label>Star luminosity: <b id="lv"></b> \(L_\odot\)</label><input id="lum" type="range" min="0.05" max="4" step="0.05" value="1">
+  <label>Orbital distance: <b id="av"></b> AU</label><input id="dist" type="range" min="0.2" max="3" step="0.01" value="1">
+  <label>Albedo \(A\): <b id="alv"></b></label><input id="alb" type="range" min="0" max="0.9" step="0.01" value="0.3">
+  <div class="readout" id="tout"></div>
+</div>
+<canvas class="viz" id="hz"></canvas>
+</div></div>
+
+<div class="grid" style="margin-top:16px">
+<div class="card"><ul class="facts">
+<li><b>Mercury and Moon:</b> cratered, thin exospheres, big temperature swings, polar ice in shadowed craters.</li>
+<li><b>Earth:</b> 1 bar, 78% N\(_2\), 21% O\(_2\). Weather in the troposphere; ozone in the stratosphere.</li>
+<li><b>Venus:</b> 92 bar, 96% CO\(_2\), acid clouds, 465°C. High D/H records lost water.</li>
+<li><b>Mars:</b> 0.006 bar, 95% CO\(_2\), cold. Valleys and deltas show past water. Viking, ALH 84001 and Cheyava Falls are debated life clues.</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Extremophiles:</b> thermophiles (heat), psychrophiles (cold), acidophiles and alkaliphiles (pH), piezophiles (pressure), halophiles (salt).</li>
+<li><b>Tardigrades</b> survive extremes as a dried tun.</li>
+<li>Subglacial lakes and deep sea vents model icy moons; dry deserts model Mars.</li>
+</ul></div>
+</div>
+<div class="flow"><div class="cap">How Venus lost its water</div>
+<div class="chain" data-c="orange">Water vapor high in air|UV splits H₂O|Light H escapes (D/H rises)|O escapes or reacts with rock|Dry Venus</div></div>
+</section>
+
+<!-- MOONS -->
+<section id="moons">
+<h2><span class="dot" style="color:var(--accent);background:var(--accent)"></span>Moons and subsurface oceans</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Tidal locking:</b> the moon spins once per orbit, keeping one face toward its planet.</li>
+<li><b>Io:</b> the most volcanic world in the Solar System.</li>
+<li><b>Europa:</b> ice over a salty ocean (induced magnetic field, chaos terrain).</li>
+<li><b>Ganymede:</b> largest moon, its own magnetic field.</li>
+<li><b>Callisto:</b> ancient craters, possible buried ocean.</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Enceladus:</b> tiger stripe plumes carry salts, organics, H\(_2\), silica and phosphates.</li>
+<li><b>Titan:</b> thick N\(_2\) air, ~94 K, 1.5 bar, methane and ethane lakes. A 2025 reanalysis favors slushy ice over a global ocean.</li>
+<li><b>Triton:</b> retrograde orbit, N\(_2\) frost, geysers, cantaloupe terrain.</li>
+</ul></div>
+</div>
+<div class="flow"><div class="cap">Tidal heating</div>
+<div class="chain" data-c="orange">Orbital resonance|Eccentric orbit|Changing tidal pull|Moon flexes|Heat: volcanoes or oceans</div></div>
+<h3>Titan's methane cycle</h3>
+<div class="cycle" data-c="gold" data-center="Like Earth's water cycle|but with liquid methane at about 94 K"
+  data-steps="Methane evaporates|Forms clouds|Methane rain|Flows in channels|Collects in lakes and seas|Lakes refill the cycle"></div>
+</section>
+
+<!-- EXO -->
+<section id="exo">
+<h2><span class="dot" style="color:var(--teal);background:var(--teal)"></span>Exoplanets and their atmospheres</h2>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Transit:</b><span class="eq">\(\delta \approx \left(\dfrac{R_{p}}{R_{\star}}\right)^{2} \qquad R_{p} = R_{\star}\sqrt{\delta}\)</span>Needs an edge on orbit. Probability \(\approx \dfrac{R_{\star} + R_{p}}{a}\). A 1% dip gives \(R_{p} = 0.1\,R_{\star}\).</li>
+<li><b>Radial velocity:</b><span class="eq">\(\dfrac{\Delta\lambda}{\lambda_{0}} \approx \dfrac{v_{r}}{c} \qquad K = \dfrac{v_{\max} - v_{\min}}{2}\)</span>Gives \(M \sin i\), a minimum mass. Favors massive, close in planets.</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Direct imaging:</b> the planet's own light. Favors bright, young giants on wide orbits.</li>
+<li><b>Density:</b><span class="eq">\(\rho = \dfrac{M}{\tfrac{4}{3}\pi R^{3}}\)</span>High means rock or iron; low means gas or volatiles.</li>
+<li><b>Findings:</b> radius valley near 1.5 to 2 Earth radii. TRAPPIST 1 has seven Earth sized planets. Proxima b has an 11.2 day orbit.</li>
+<li><b>Transmission spectrum:</b> the planet looks bigger at wavelengths its gases absorb.</li>
+<li><b>Secondary eclipse:</b> (star + planet) minus (star alone) leaves the dayside light.</li>
+</ul></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3 style="margin-top:0">Try it: transit light curve <span class="tag">interactive</span></h3>
+<div class="lab">
+<div>
+  <label>Planet radius: <b id="rv"></b> \(R_{\star}\)</label><input id="rp" type="range" min="0.02" max="0.3" step="0.005" value="0.1">
+  <div class="readout" id="dout"></div>
+  <p class="note" style="text-align:left">Depth grows with the square of the radius ratio, so doubling the planet's size makes the dip four times deeper.</p>
+</div>
+<canvas class="viz" id="transit"></canvas>
+</div></div>
+<div class="flow"><div class="cap">Combining transit and radial velocity</div>
+<div class="chain" data-c="green">Transit gives radius|RV gives mass|Density|Composition</div></div>
+</section>
+
+<!-- SETI -->
+<section id="seti">
+<h2><span class="dot" style="color:var(--violet);background:var(--violet)"></span>Spectra, biosignatures and SETI</h2>
+<div class="tri" style="margin-bottom:22px">
+  <div class="node c-gold">Hot dense source</div><div class="arrow">→</div><div class="node c-gold"><b>Continuous</b>&nbsp;spectrum</div>
+  <div class="node c-blue">Hot source behind cooler gas</div><div class="arrow">→</div><div class="node c-blue"><b>Absorption</b>&nbsp;(dark lines)</div>
+  <div class="node c-orange">Thin hot gas alone</div><div class="arrow">→</div><div class="node c-orange"><b>Emission</b>&nbsp;(bright lines)</div>
+</div>
+<div class="grid">
+<div class="card"><ul class="facts">
+<li><b>Transitions:</b> \(\Delta E = h\nu\). Ionization removes the electron entirely.</li>
+<li><b>Biosignatures:</b> O\(_2\), ozone and methane together; the vegetation red edge near 700 nm.</li>
+<li><b>False positive:</b> water loss can leave abiotic O\(_2\). <b>False negative:</b> a low O\(_2\) world can still be inhabited.</li>
+<li><b>Antibiosignature:</b> lasting H\(_2\) and CO\(_2\) that methanogens would eat.</li>
+</ul></div>
+<div class="card"><ul class="facts">
+<li><b>Drake equation:</b><span class="eq">\(N = R_{\star} \cdot f_{p} \cdot n_{e} \cdot f_{l} \cdot f_{i} \cdot f_{c} \cdot L\)</span>Star formation, planets, habitable worlds, life, intelligence, communication, lifetime.</li>
+<li><b>Arecibo message (1974):</b> 1,679 bits sent to M13. <b>21 cm (1420 MHz):</b> hydrogen's universal reference line.</li>
+<li><b>Fermi paradox:</b> why no evidence yet? <b>Great Filter:</b> some step is very unlikely. <b>Zoo hypothesis:</b> they avoid us.</li>
+<li><b>Kardashev scale:</b> Type I planetary, II stellar, III galactic. <b>Technosignatures:</b> Dyson sphere waste heat, CFCs.</li>
+</ul></div>
+</div>
+<div class="flow"><div class="cap">The Drake equation as a filter</div>
+<div class="chain" data-c="violet">Stars form|Have planets|Habitable|Life|Intelligence|Signals|Lasts long enough</div></div>
+</section>
+</main>
+
+<footer>ASTRO 11 Study Guide · Built for review · Clear skies and good luck on the final ✦</footer>
+
+<script>
+// starfield
+(function(){const c=document.getElementById('sky'),x=c.getContext('2d');let W,H,S=[];
+function r(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;S=[];for(let i=0;i<Math.min(420,W*H/9000);i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:.5+Math.random()*1.5})}
+r();addEventListener('resize',r);
+function f(t){x.clearRect(0,0,W,H);for(const s of S){const a=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s*.6));x.globalAlpha=a;x.fillStyle='#dfe6ff';x.beginPath();x.arc(s.x,s.y,s.r*devicePixelRatio,0,6.283);x.fill()}requestAnimationFrame(f)}requestAnimationFrame(f)})();
+
+// chains
+document.querySelectorAll('.chain[data-c]').forEach(el=>{const parts=el.textContent.split('|');el.textContent='';
+parts.forEach((p,i)=>{if(i){const a=document.createElement('div');a.className='arrow';a.textContent='→';a.style.transitionDelay=(i*.12-.06)+'s';el.appendChild(a)}
+const n=document.createElement('div');n.className='node c-'+el.dataset.c;n.textContent=p.trim();n.style.transitionDelay=(i*.12)+'s';el.appendChild(n)})});
+
+// cycles
+document.querySelectorAll('.cycle').forEach(el=>{const steps=el.dataset.steps.split('|'),[t,s]=el.dataset.center.split('|'),n=steps.length;
+const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.classList.add('ringsvg');
+svg.innerHTML=`<defs><marker id="m${el.dataset.c}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa3c7"/></marker></defs>`;
+const R=37;for(let i=0;i<n;i++){const a1=(-90+360*i/n+25)*Math.PI/180,a2=(-90+360*(i+1)/n-25)*Math.PI/180;
+const p=document.createElementNS(ns,'path');p.setAttribute('d',`M${50+R*Math.cos(a1)} ${50+R*Math.sin(a1)} A${R} ${R} 0 0 1 ${50+R*Math.cos(a2)} ${50+R*Math.sin(a2)}`);
+p.setAttribute('fill','none');p.setAttribute('stroke','#9aa3c7');p.setAttribute('stroke-width','.6');p.setAttribute('stroke-dasharray','2 1.5');p.classList.add('spin-dash');p.setAttribute('marker-end',`url(#m${el.dataset.c})`);svg.appendChild(p)}
+el.appendChild(svg);
+steps.forEach((st,i)=>{const a=(-90+360*i/n)*Math.PI/180,d=document.createElement('div');d.className='cn c-'+el.dataset.c;d.textContent=st;d.style.left=(50+R*Math.cos(a))+'%';d.style.top=(50+R*Math.sin(a))+'%';el.appendChild(d)});
+const c=document.createElement('div');c.className='center';c.innerHTML=`<b>${t}</b>${s}`;el.appendChild(c)});
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.25});
+document.querySelectorAll('.flow').forEach(f=>io.observe(f));
+
+// nav highlight
+const links=[...document.querySelectorAll('nav a')];
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section').forEach(s=>so.observe(s));
+
+function setup(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio;cv.width=r.width*d;cv.height=r.height*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+
+// HR diagram
+function drawHR(){const [x,w,h]=setup(document.getElementById('hr'));x.clearRect(0,0,w,h);
+const L=40,B=h-28,T=12,Rr=w-12;x.strokeStyle='rgba(154,163,199,.5)';x.beginPath();x.moveTo(L,T);x.lineTo(L,B);x.lineTo(Rr,B);x.stroke();
+x.fillStyle='#9aa3c7';x.font='12px Inter';x.fillText('hot',L+4,B+18);x.fillText('cool',Rr-28,B+18);x.save();x.translate(14,(T+B)/2+30);x.rotate(-Math.PI/2);x.fillText('luminosity',0,0);x.restore();
+for(let i=0;i<90;i++){const t=i/89,px=L+20+t*(Rr-L-50),py=T+18+t*(B-T-36)+(Math.random()-.5)*12;const col=`hsl(${210-t*190},90%,${75-t*15}%)`;x.fillStyle=col;x.beginPath();x.arc(px,py,2.2+(1-t)*2.5,0,6.28);x.fill()}
+const sx=L+20+.55*(Rr-L-50),sy=T+18+.55*(B-T-36);const gx=Rr-60,gy=T+40,wx=L+50,wy=B-14;
+x.strokeStyle='#ffcf6e';x.setLineDash([4,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(sx+60,sy-40,gx,gy);x.quadraticCurveTo((gx+wx)/2,T+10,wx,wy);x.stroke();x.setLineDash([]);
+[[sx,sy,'#ffcf6e','Sun'],[gx,gy,'#ff7a5c','red giant'],[wx,wy,'#cfe0ff','white dwarf']].forEach(([a,b,c,t])=>{x.fillStyle=c;x.shadowColor=c;x.shadowBlur=12;x.beginPath();x.arc(a,b,5,0,6.28);x.fill();x.shadowBlur=0;x.fillStyle='#e6e9f5';x.fillText(t,a+8,b-8)});
+x.fillStyle='#9aa3c7';x.fillText('main sequence',L+28,T+14)}
+
+// extinctions
+function drawExt(){const [x,w,h]=setup(document.getElementById('extinct'));x.clearRect(0,0,w,h);
+const L=10,R=w-10,B=h-30;x.strokeStyle='rgba(154,163,199,.5)';x.beginPath();x.moveTo(L,B);x.lineTo(R,B);x.stroke();
+const X=ma=>L+(540-ma)/540*(R-L);x.fillStyle='#9aa3c7';x.font='11px Inter';[540,400,252,100,0].forEach(m=>{x.fillText(m+' Ma',X(m)-14,B+16)});
+[[444,.57],[372,.5],[252,.96],[201,.6],[66,.76]].forEach(([m,s],i)=>{const hh=s*(B-20),gx=X(m);const g=x.createLinearGradient(0,B-hh,0,B);g.addColorStop(0,'#ff8fb8');g.addColorStop(1,'rgba(255,143,184,.1)');x.fillStyle=g;x.fillRect(gx-7,B-hh,14,hh);x.fillStyle='#e6e9f5';x.fillText(m+' Ma',gx-14,B-hh-6)});
+x.fillStyle='#9aa3c7';x.fillText('bar height = relative severity',R-160,14)}
+
+// habitable zone
+const lum=document.getElementById('lum'),dist=document.getElementById('dist'),alb=document.getElementById('alb');
+function hz(){const Lv=+lum.value,a=+dist.value,A=+alb.value;document.getElementById('lv').textContent=Lv.toFixed(2);document.getElementById('av').textContent=a.toFixed(2);document.getElementById('alv').textContent=A.toFixed(2);
+const T=278.6*Math.pow((1-A)*Lv/(a*a),.25);const inner=.95*Math.sqrt(Lv),outer=1.67*Math.sqrt(Lv);const z=a<inner?'too hot':a>outer?'too cold':'in the habitable zone';
+document.getElementById('tout').innerHTML=`${Math.round(T)} K <small>(${Math.round(T-273)}°C, ${z})</small>`;
+const [x,w,h]=setup(document.getElementById('hz'));x.clearRect(0,0,w,h);const S=(w-40)/3,cy=h/2;
+x.fillStyle='rgba(110,230,160,.18)';x.fillRect(20+inner*S,10,(outer-inner)*S,h-20);x.fillStyle='#7ef0a0';x.font='12px Inter';x.fillText('habitable zone',20+inner*S+4,24);
+const rs=6+Lv*4;const g=x.createRadialGradient(20,cy,0,20,cy,rs*3);g.addColorStop(0,'#fff6c9');g.addColorStop(.3,'#ffcf6e');g.addColorStop(1,'rgba(255,150,60,0)');x.fillStyle=g;x.beginPath();x.arc(20,cy,rs*3,0,6.28);x.fill();
+x.strokeStyle='rgba(154,163,199,.35)';x.setLineDash([3,4]);x.beginPath();x.arc(20,cy,a*S,-1.1,1.1);x.stroke();x.setLineDash([]);
+const col=a<inner?'#ff8a5c':a>outer?'#9cc8ff':'#6ee7d8';x.fillStyle=col;x.shadowColor=col;x.shadowBlur=14;x.beginPath();x.arc(20+a*S,cy,7,0,6.28);x.fill();x.shadowBlur=0;
+x.fillStyle='#9aa3c7';[1,2,3].forEach(k=>x.fillText(k+' AU',20+k*S-14,h-8))}
+[lum,dist,alb].forEach(i=>i.addEventListener('input',hz));
+
+// transit
+const rp=document.getElementById('rp');let tph=0;
+function transit(){const k=+rp.value,d=k*k;document.getElementById('rv').textContent=k.toFixed(3);document.getElementById('dout').innerHTML=`δ = ${(d*100).toFixed(2)}% <small>dip in brightness</small>`}
+function anim(){const cv=document.getElementById('transit');const [x,w,h]=setup(cv);x.clearRect(0,0,w,h);const k=+rp.value;
+const sr=Math.min(h*.28,60),sx=w*.25,sy=h*.42;const g=x.createRadialGradient(sx,sy,0,sx,sy,sr);g.addColorStop(0,'#fff6d0');g.addColorStop(.85,'#ffc35e');g.addColorStop(1,'#ff9a3c');x.fillStyle=g;x.beginPath();x.arc(sx,sy,sr,0,6.28);x.fill();
+tph=(tph+.004)%1;const px=sx-sr*2.2+tph*sr*4.4,pr=k*sr;x.fillStyle='#0b1020';x.beginPath();x.arc(px,sy,pr,0,6.28);x.fill();
+const gx=w*.52,gw=w*.45,gy=h*.25,gh=h*.6;x.strokeStyle='rgba(154,163,199,.4)';x.strokeRect(gx,gy,gw,gh);
+const flux=s=>{const dx=Math.abs(sx-sr*2.2+s*sr*4.4-sx);if(dx>=sr+pr)return 1;if(dx<=sr-pr)return 1-k*k;const f=(sr+pr-dx)/(2*pr);return 1-k*k*Math.min(1,Math.max(0,f))};
+const sc=v=>gy+8+(1-v)/(.1)*(gh-16)*1;x.strokeStyle='#6ee7d8';x.lineWidth=2;x.beginPath();for(let i=0;i<=120;i++){const s=i/120,v=flux(s);const yy=gy+10+Math.min(1,(1-v)/.09)*(gh-20);i?x.lineTo(gx+s*gw,yy):x.moveTo(gx+s*gw,yy)}x.stroke();
+const cv2=flux(tph),cy2=gy+10+Math.min(1,(1-cv2)/.09)*(gh-20);x.fillStyle='#fff';x.beginPath();x.arc(gx+tph*gw,cy2,4,0,6.28);x.fill();
+x.fillStyle='#9aa3c7';x.font='12px Inter';x.fillText('brightness vs. time',gx,gy-8);requestAnimationFrame(anim)}
+
+window.addEventListener('load',()=>{renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false}]});drawHR();drawExt();hz();transit();anim()});
+rp.addEventListener('input',transit);
+addEventListener('resize',()=>{drawHR();drawExt();hz()});
+</script>
+</body>
+</html>
